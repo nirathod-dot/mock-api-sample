@@ -919,22 +919,7 @@ const plugins = [
   
 ];
 
-const assets = {
-  "/index.mjs": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"f12c-aW/ke+7BkRvbbFTl57e0jv1n080\"",
-    "mtime": "2026-04-13T08:48:56.871Z",
-    "size": 61740,
-    "path": "index.mjs"
-  },
-  "/index.mjs.map": {
-    "type": "application/json",
-    "etag": "\"353d6-VaJP9tKMFKJDIOk49eQbW5FEoUE\"",
-    "mtime": "2026-04-13T08:48:56.871Z",
-    "size": 218070,
-    "path": "index.mjs.map"
-  }
-};
+const assets = {};
 
 function readAsset (id) {
   const serverDir = dirname$1(fileURLToPath(globalThis._importMeta_.url));
@@ -1040,6 +1025,7 @@ const _wrTbDU = defineEventHandler(async (event) => {
   }
 });
 
+const _lazy_yLug2Y = () => Promise.resolve().then(function () { return create_post$1; });
 const _lazy_JCjYKu = () => Promise.resolve().then(function () { return _imei__get$3; });
 const _lazy_RofHKV = () => Promise.resolve().then(function () { return _imei__get$1; });
 const _lazy_tOuwNm = () => Promise.resolve().then(function () { return index_post$1; });
@@ -1053,6 +1039,7 @@ const _lazy_DvxaLR = () => Promise.resolve().then(function () { return health$1;
 const handlers = [
   { route: '', handler: _dgaUDQ, lazy: false, middleware: true, method: undefined },
   { route: '', handler: _wrTbDU, lazy: false, middleware: true, method: undefined },
+  { route: '/api/account/create', handler: _lazy_yLug2Y, lazy: true, middleware: false, method: "post" },
   { route: '/api/device/iccid/:imei', handler: _lazy_JCjYKu, lazy: true, middleware: false, method: "get" },
   { route: '/api/device/imei/:imei', handler: _lazy_RofHKV, lazy: true, middleware: false, method: "get" },
   { route: '/api/identity/auth/login', handler: _lazy_tOuwNm, lazy: true, middleware: false, method: "post" },
@@ -1328,18 +1315,16 @@ async function shutdown() {
   parentPort?.postMessage({ event: "exit" });
 }
 
-const DEFAULT_ICCID = "89011807300024718579";
-const IMEI_REGEX$1 = /^\d{15}$/;
-function getIccidByImei(imei) {
-  if (!IMEI_REGEX$1.test(imei)) {
-    return {
-      success: false,
-      error: { message: "Invalid IMEI format. Must be exactly 15 digits." }
-    };
-  }
+let orderIdCounter = 2e3;
+function generateOrderId() {
+  orderIdCounter += 1;
+  return orderIdCounter;
+}
+function createAccount(_request) {
+  const orderId = generateOrderId();
   return {
     success: true,
-    data: { iccid: DEFAULT_ICCID }
+    data: { orderId }
   };
 }
 
@@ -1499,6 +1484,81 @@ const authRequestHandler = defineEventHandler((event) => {
   Object.assign(event.context, { user, token, decodedToken });
 });
 
+function validateBody(schema) {
+  return defineEventHandler(async (event) => {
+    const body = await readBody(event);
+    const result = schema.safeParse(body);
+    if (!result.success) {
+      const errors = result.error.issues.map((e) => e.message);
+      return send(event, JSON.stringify(useValidationExceptionResponse(event, errors)));
+    }
+    event.context.data = result.data;
+  });
+}
+
+const PortInfoSchema = z.object({
+  portPhoneNumber: z.string().optional().default(""),
+  accountPin: z.string().optional().default(""),
+  accountNumber: z.string().optional().default(""),
+  providerName: z.string().optional().default(""),
+  portZipCode: z.string().optional().default("")
+});
+const DeviceInfoSchema = z.object({
+  imei: z.string().regex(/^\d{15}$/, "IMEI must be exactly 15 digits"),
+  sim: z.string().min(1, "SIM is required"),
+  isPort: z.boolean(),
+  portInfo: PortInfoSchema,
+  isEsim: z.boolean()
+});
+const AddressSchema = z.object({
+  addressLine: z.string().min(1, "Address line is required"),
+  city: z.string().min(1, "City is required"),
+  state: z.string().min(1, "State is required"),
+  zipCode: z.string().min(1, "Zip code is required"),
+  country: z.string().min(1, "Country is required")
+});
+const CustomerInfoSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  phone: z.string().min(1, "Phone is required"),
+  email: z.string().email("Invalid email address"),
+  address: AddressSchema
+});
+const CreateAccountRequestSchema = z.object({
+  planCode: z.string().min(1, "Plan code is required"),
+  deviceInfo: DeviceInfoSchema,
+  customerInfo: CustomerInfoSchema
+});
+const handler$8 = async (event) => {
+  event.context.data;
+  const result = createAccount();
+  return result.data;
+};
+const create_post = defineEventHandler({
+  onRequest: [authRequestHandler, validateBody(CreateAccountRequestSchema)],
+  handler: handler$8
+});
+
+const create_post$1 = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  default: create_post
+});
+
+const DEFAULT_ICCID = "89011807300024718579";
+const IMEI_REGEX$1 = /^\d{15}$/;
+function getIccidByImei(imei) {
+  if (!IMEI_REGEX$1.test(imei)) {
+    return {
+      success: false,
+      error: { message: "Invalid IMEI format. Must be exactly 15 digits." }
+    };
+  }
+  return {
+    success: true,
+    data: { iccid: DEFAULT_ICCID }
+  };
+}
+
 const ParamsSchema$2 = z.object({
   imei: z.string({ required_error: "IMEI is required" }).trim().regex(/^\d{15}$/, "IMEI must be exactly 15 digits")
 });
@@ -1570,18 +1630,6 @@ const _imei__get$1 = /*#__PURE__*/Object.freeze({
   __proto__: null,
   default: _imei__get
 });
-
-function validateBody(schema) {
-  return defineEventHandler(async (event) => {
-    const body = await readBody(event);
-    const result = schema.safeParse(body);
-    if (!result.success) {
-      const errors = result.error.issues.map((e) => e.message);
-      return send(event, JSON.stringify(useValidationExceptionResponse(event, errors)));
-    }
-    event.context.data = result.data;
-  });
-}
 
 const LoginRequest = z.object({
   userNameOrEmail: z.string().min(1, "Username is required"),
