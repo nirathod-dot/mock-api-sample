@@ -26,8 +26,8 @@ import { promises } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname as dirname$1, resolve as resolve$1 } from 'file://D:/Nirmish/Projects/test%20projects/mock-api-sample-1.0/backend-mock/node_modules/.pnpm/pathe@2.0.3/node_modules/pathe/dist/index.mjs';
 import { z } from 'file://D:/Nirmish/Projects/test%20projects/mock-api-sample-1.0/backend-mock/node_modules/.pnpm/zod@3.25.76/node_modules/zod/index.js';
-import jwt from 'file://D:/Nirmish/Projects/test%20projects/mock-api-sample-1.0/backend-mock/node_modules/.pnpm/jsonwebtoken@9.0.3/node_modules/jsonwebtoken/index.js';
 import { faker } from 'file://D:/Nirmish/Projects/test%20projects/mock-api-sample-1.0/backend-mock/node_modules/.pnpm/@faker-js+faker@9.9.0/node_modules/@faker-js/faker/dist/index.js';
+import jwt from 'file://D:/Nirmish/Projects/test%20projects/mock-api-sample-1.0/backend-mock/node_modules/.pnpm/jsonwebtoken@9.0.3/node_modules/jsonwebtoken/index.js';
 
 const serverAssets = [{"baseName":"server","dir":"D:/Nirmish/Projects/test projects/mock-api-sample-1.0/backend-mock/assets"}];
 
@@ -922,16 +922,16 @@ const plugins = [
 const assets = {
   "/index.mjs": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"eb2d-HEfcxw/eWkgqppk5ZyTe0Zaav4g\"",
-    "mtime": "2026-04-13T07:36:10.019Z",
-    "size": 60205,
+    "etag": "\"f12c-aW/ke+7BkRvbbFTl57e0jv1n080\"",
+    "mtime": "2026-04-13T08:48:56.871Z",
+    "size": 61740,
     "path": "index.mjs"
   },
   "/index.mjs.map": {
     "type": "application/json",
-    "etag": "\"33fa2-Y3h4IHcnx4T7NzfdGNkb4uID8iI\"",
-    "mtime": "2026-04-13T07:36:10.019Z",
-    "size": 212898,
+    "etag": "\"353d6-VaJP9tKMFKJDIOk49eQbW5FEoUE\"",
+    "mtime": "2026-04-13T08:48:56.871Z",
+    "size": 218070,
     "path": "index.mjs.map"
   }
 };
@@ -1047,7 +1047,7 @@ const _lazy_LfA0hr = () => Promise.resolve().then(function () { return logout_po
 const _lazy_dGOZgU = () => Promise.resolve().then(function () { return me_get$1; });
 const _lazy_eo7gK5 = () => Promise.resolve().then(function () { return refresh_post$1; });
 const _lazy_RicS_F = () => Promise.resolve().then(function () { return _carrierId__get$1; });
-const _lazy_IpiCzc = () => Promise.resolve().then(function () { return getEsimProduct_get$1; });
+const _lazy_0z6a3_ = () => Promise.resolve().then(function () { return esimProduct_get$1; });
 const _lazy_DvxaLR = () => Promise.resolve().then(function () { return health$1; });
 
 const handlers = [
@@ -1060,7 +1060,7 @@ const handlers = [
   { route: '/api/identity/auth/me', handler: _lazy_dGOZgU, lazy: true, middleware: false, method: "get" },
   { route: '/api/identity/auth/token/refresh', handler: _lazy_eo7gK5, lazy: true, middleware: false, method: "post" },
   { route: '/api/product/:imei/:carrierId', handler: _lazy_RicS_F, lazy: true, middleware: false, method: "get" },
-  { route: '/api/product/get-esim-product', handler: _lazy_IpiCzc, lazy: true, middleware: false, method: "get" },
+  { route: '/api/product/esim-product', handler: _lazy_0z6a3_, lazy: true, middleware: false, method: "get" },
   { route: '/health', handler: _lazy_DvxaLR, lazy: true, middleware: false, method: undefined }
 ];
 
@@ -1783,7 +1783,7 @@ const _carrierId__get$1 = /*#__PURE__*/Object.freeze({
   default: _carrierId__get
 });
 
-const MOCK_ESIM_PRODUCT = {
+const ESIM_PRODUCT = {
   id: 12179,
   legacyID: 12204,
   code: "203174",
@@ -1798,15 +1798,22 @@ const MOCK_ESIM_PRODUCT = {
   activationFlag: null,
   carrierProductCode: ""
 };
+function getEsimProduct() {
+  return { success: true, data: ESIM_PRODUCT };
+}
 
 const handler = async (_event) => {
-  return useResponseSuccess(MOCK_ESIM_PRODUCT);
+  const result = getEsimProduct();
+  return useResponseSuccess(result.data);
 };
-const getEsimProduct_get = defineEventHandler({ handler });
+const esimProduct_get = defineEventHandler({
+  onRequest: [authRequestHandler],
+  handler
+});
 
-const getEsimProduct_get$1 = /*#__PURE__*/Object.freeze({
+const esimProduct_get$1 = /*#__PURE__*/Object.freeze({
   __proto__: null,
-  default: getEsimProduct_get
+  default: esimProduct_get
 });
 
 const health = defineEventHandler(() => ({

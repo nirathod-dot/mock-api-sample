@@ -1,3 +1,19 @@
+export interface EsimProduct {
+  id: number;
+  legacyID: number;
+  code: string;
+  name: string;
+  brandID: number;
+  carrierID: number;
+  status: number;
+  min: number;
+  max: number;
+  amount: number | null;
+  defaultAmount: number;
+  activationFlag: unknown | null;
+  carrierProductCode: string;
+}
+
 export interface ProductPlan {
   id: number;
   name: string;

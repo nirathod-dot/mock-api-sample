@@ -24,8 +24,8 @@ declare module "nitropack/types" {
     '/api/product/:imei/:carrierId': {
       'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../api/product/[imei]/[carrierId].get').default>>>>
     }
-    '/api/product/get-esim-product': {
-      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../api/product/get-esim-product.get').default>>>>
+    '/api/product/esim-product': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../api/product/esim-product.get').default>>>>
     }
     '/health': {
       'default': Simplify<Serialize<Awaited<ReturnType<typeof import('../../routes/health').default>>>>
