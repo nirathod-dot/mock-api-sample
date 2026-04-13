@@ -3,6 +3,9 @@ import type { Serialize, Simplify } from "nitropack/types";
 declare module "nitropack/types" {
   type Awaited<T> = T extends PromiseLike<infer U> ? Awaited<U> : T
   interface InternalApi {
+    '/api/device/iccid/:imei': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../api/device/iccid/[imei].get').default>>>>
+    }
     '/api/device/imei/:imei': {
       'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../api/device/imei/[imei].get').default>>>>
     }
@@ -17,6 +20,9 @@ declare module "nitropack/types" {
     }
     '/api/identity/auth/token/refresh': {
       'post': Simplify<Serialize<Awaited<ReturnType<typeof import('../../api/identity/auth/token/refresh.post').default>>>>
+    }
+    '/api/product/:imei/:carrierId': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../api/product/[imei]/[carrierId].get').default>>>>
     }
     '/api/product/get-esim-product': {
       'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../api/product/get-esim-product.get').default>>>>

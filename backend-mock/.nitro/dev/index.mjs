@@ -4,7 +4,7 @@ import { resolve, dirname, join } from 'node:path';
 import * as crypto from 'node:crypto';
 import crypto__default from 'node:crypto';
 import { parentPort, threadId } from 'node:worker_threads';
-import { defineEventHandler, handleCacheHeaders, splitCookiesString, createEvent, fetchWithEvent, isEvent, eventHandler, setHeaders, sendRedirect, proxyRequest, getRequestURL, getRequestHeader, getResponseHeader, getRequestHeaders, setResponseHeaders, setResponseStatus, send, removeResponseHeader, createError, appendResponseHeader, setResponseHeader, createApp, createRouter as createRouter$1, toNodeListener, lazyEventHandler, getRouterParam, readBody, getQuery as getQuery$1, getHeader } from 'file://D:/Nirmish/Projects/test%20projects/mock-api-sample-1.0/backend-mock/node_modules/.pnpm/h3@1.15.11/node_modules/h3/dist/index.mjs';
+import { defineEventHandler, handleCacheHeaders, splitCookiesString, createEvent, fetchWithEvent, isEvent, eventHandler, setHeaders, sendRedirect, proxyRequest, getRequestURL, getRequestHeader, getResponseHeader, getRequestHeaders, setResponseHeaders, setResponseStatus, send, removeResponseHeader, createError, appendResponseHeader, setResponseHeader, createApp, createRouter as createRouter$1, toNodeListener, lazyEventHandler, getRouterParam, readBody, getQuery as getQuery$1, getHeader, getRouterParams } from 'file://D:/Nirmish/Projects/test%20projects/mock-api-sample-1.0/backend-mock/node_modules/.pnpm/h3@1.15.11/node_modules/h3/dist/index.mjs';
 import destr from 'file://D:/Nirmish/Projects/test%20projects/mock-api-sample-1.0/backend-mock/node_modules/.pnpm/destr@2.0.5/node_modules/destr/dist/index.mjs';
 import { createHooks } from 'file://D:/Nirmish/Projects/test%20projects/mock-api-sample-1.0/backend-mock/node_modules/.pnpm/hookable@5.5.3/node_modules/hookable/dist/index.mjs';
 import { createFetch, Headers as Headers$1 } from 'file://D:/Nirmish/Projects/test%20projects/mock-api-sample-1.0/backend-mock/node_modules/.pnpm/ofetch@1.5.1/node_modules/ofetch/dist/node.mjs';
@@ -919,7 +919,22 @@ const plugins = [
   
 ];
 
-const assets = {};
+const assets = {
+  "/index.mjs": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"dc66-/i4ylvQ5BUl2d3OdSe8ghqbSKtI\"",
+    "mtime": "2026-04-13T06:51:10.741Z",
+    "size": 56422,
+    "path": "index.mjs"
+  },
+  "/index.mjs.map": {
+    "type": "application/json",
+    "etag": "\"30634-0g4UtM/a+umJxcQ83eGi+QScgUU\"",
+    "mtime": "2026-04-13T06:51:10.741Z",
+    "size": 198196,
+    "path": "index.mjs.map"
+  }
+};
 
 function readAsset (id) {
   const serverDir = dirname$1(fileURLToPath(globalThis._importMeta_.url));
@@ -1025,22 +1040,26 @@ const _wrTbDU = defineEventHandler(async (event) => {
   }
 });
 
+const _lazy_JCjYKu = () => Promise.resolve().then(function () { return _imei__get$3; });
 const _lazy_RofHKV = () => Promise.resolve().then(function () { return _imei__get$1; });
 const _lazy_tOuwNm = () => Promise.resolve().then(function () { return index_post$1; });
 const _lazy_LfA0hr = () => Promise.resolve().then(function () { return logout_post$1; });
 const _lazy_dGOZgU = () => Promise.resolve().then(function () { return me_get$1; });
 const _lazy_eo7gK5 = () => Promise.resolve().then(function () { return refresh_post$1; });
+const _lazy_RicS_F = () => Promise.resolve().then(function () { return _carrierId__get$1; });
 const _lazy_IpiCzc = () => Promise.resolve().then(function () { return getEsimProduct_get$1; });
 const _lazy_DvxaLR = () => Promise.resolve().then(function () { return health$1; });
 
 const handlers = [
   { route: '', handler: _dgaUDQ, lazy: false, middleware: true, method: undefined },
   { route: '', handler: _wrTbDU, lazy: false, middleware: true, method: undefined },
+  { route: '/api/device/iccid/:imei', handler: _lazy_JCjYKu, lazy: true, middleware: false, method: "get" },
   { route: '/api/device/imei/:imei', handler: _lazy_RofHKV, lazy: true, middleware: false, method: "get" },
   { route: '/api/identity/auth/login', handler: _lazy_tOuwNm, lazy: true, middleware: false, method: "post" },
   { route: '/api/identity/auth/logout', handler: _lazy_LfA0hr, lazy: true, middleware: false, method: "post" },
   { route: '/api/identity/auth/me', handler: _lazy_dGOZgU, lazy: true, middleware: false, method: "get" },
   { route: '/api/identity/auth/token/refresh', handler: _lazy_eo7gK5, lazy: true, middleware: false, method: "post" },
+  { route: '/api/product/:imei/:carrierId', handler: _lazy_RicS_F, lazy: true, middleware: false, method: "get" },
   { route: '/api/product/get-esim-product', handler: _lazy_IpiCzc, lazy: true, middleware: false, method: "get" },
   { route: '/health', handler: _lazy_DvxaLR, lazy: true, middleware: false, method: undefined }
 ];
@@ -1309,10 +1328,8 @@ async function shutdown() {
   parentPort?.postMessage({ event: "exit" });
 }
 
-const MOCK_DEVICE_IMEI_COMPATIBLE = {
-  isValidImei: true,
-  isNetworkCompatible: true,
-  message: "DeviceInfo is compatible"
+const MOCK_DEVICE_ICCID = {
+  iccid: "89011807300024718579"
 };
 
 function useResponse(data, meta) {
@@ -1356,15 +1373,36 @@ function useValidationExceptionResponse(event, errors, detail = "Validation Fail
   });
 }
 
+const VALID_IMEI_REGEX$1 = /^\d{15}$/;
+const handler$7 = async (event) => {
+  const imei = getRouterParam(event, "imei");
+  if (!imei || !VALID_IMEI_REGEX$1.test(imei)) {
+    return useBadRequestResponse(event, void 0, "Invalid IMEI format. Must be 15 digits.");
+  }
+  return useResponseSuccess(MOCK_DEVICE_ICCID);
+};
+const _imei__get$2 = defineEventHandler({ handler: handler$7 });
+
+const _imei__get$3 = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  default: _imei__get$2
+});
+
+const MOCK_DEVICE_IMEI_COMPATIBLE = {
+  isValidImei: true,
+  isNetworkCompatible: true,
+  message: "DeviceInfo is compatible"
+};
+
 const VALID_IMEI_REGEX = /^\d{15}$/;
-const handler$5 = async (event) => {
+const handler$6 = async (event) => {
   const imei = getRouterParam(event, "imei");
   if (!imei || !VALID_IMEI_REGEX.test(imei)) {
     return useBadRequestResponse(event, void 0, "Invalid IMEI format. Must be 15 digits.");
   }
   return useResponseSuccess(MOCK_DEVICE_IMEI_COMPATIBLE);
 };
-const _imei__get = defineEventHandler({ handler: handler$5 });
+const _imei__get = defineEventHandler({ handler: handler$6 });
 
 const _imei__get$1 = /*#__PURE__*/Object.freeze({
   __proto__: null,
@@ -1479,7 +1517,7 @@ const LoginRequest = z.object({
   storeTerminalId: z.string().nullable().optional()
 });
 const MOCK_PASSWORD = "Miami123";
-const handler$4 = async (event) => {
+const handler$5 = async (event) => {
   const { userNameOrEmail, password, storeTerminalId } = event.context.data;
   const userExtended = MOCK_USERS_EXTENDED.find(
     (u) => u.uniqueName === userNameOrEmail || u.email === userNameOrEmail
@@ -1501,7 +1539,7 @@ const handler$4 = async (event) => {
 };
 const index_post = defineEventHandler({
   onRequest: [validateBody(LoginRequest)],
-  handler: handler$4
+  handler: handler$5
 });
 
 const index_post$1 = /*#__PURE__*/Object.freeze({
@@ -1534,7 +1572,7 @@ const authRequestHandler = defineEventHandler((event) => {
   Object.assign(event.context, { user, token, decodedToken });
 });
 
-const handler$3 = async (event) => {
+const handler$4 = async (event) => {
   const accessToken = event.context.token;
   const success = revokeAccessToken(accessToken);
   if (!success) {
@@ -1542,14 +1580,14 @@ const handler$3 = async (event) => {
   }
   return useResponseSuccess(null, { message: "Logged out successfully" });
 };
-const logout_post = defineEventHandler({ onRequest: [authRequestHandler], handler: handler$3 });
+const logout_post = defineEventHandler({ onRequest: [authRequestHandler], handler: handler$4 });
 
 const logout_post$1 = /*#__PURE__*/Object.freeze({
   __proto__: null,
   default: logout_post
 });
 
-const handler$2 = (event) => {
+const handler$3 = (event) => {
   var _a, _b, _c;
   const authUser = event.context.user;
   return useResponseSuccess({
@@ -1558,7 +1596,7 @@ const handler$2 = (event) => {
     rtAccessLevelIds: (_c = authUser == null ? void 0 : authUser.rtAccessLevelIds) != null ? _c : [0]
   });
 };
-const me_get = defineEventHandler({ onRequest: [authRequestHandler], handler: handler$2 });
+const me_get = defineEventHandler({ onRequest: [authRequestHandler], handler: handler$3 });
 
 const me_get$1 = /*#__PURE__*/Object.freeze({
   __proto__: null,
@@ -1569,7 +1607,7 @@ const RefreshRequest = z.object({
   accessToken: z.string().min(1, "Access token is required"),
   refreshToken: z.string().min(1, "Refresh token is required")
 });
-const handler$1 = async (event) => {
+const handler$2 = async (event) => {
   const { refreshToken } = event.context.data;
   const { user } = event.context;
   const isValid = verifyRefreshToken(refreshToken);
@@ -1583,12 +1621,119 @@ const handler$1 = async (event) => {
 };
 const refresh_post = defineEventHandler({
   onRequest: [authRequestHandler, validateBody(RefreshRequest)],
-  handler: handler$1
+  handler: handler$2
 });
 
 const refresh_post$1 = /*#__PURE__*/Object.freeze({
   __proto__: null,
   default: refresh_post
+});
+
+const PRODUCT_PLANS = [
+  {
+    id: 10426,
+    name: "AT&T Data Only Activation $35-15GB",
+    rtProductCode: "ATT-DATA-35-15GB",
+    carrierProductCode: "ATT-35-15GB",
+    amount: 35,
+    min: 35,
+    max: 35,
+    data: "15GB",
+    autoPay: null,
+    talk: null,
+    text: null,
+    international: null,
+    activationServiceDays: "30",
+    ftcDisclaimer: null,
+    abbreviatedDescription: ["15GB high-speed data", "$35/month"],
+    fullDescription: [
+      "AT&T Data Only plan with 15GB of high-speed data.",
+      "After 15GB, data speeds may be reduced.",
+      "Valid for 30 days from activation."
+    ],
+    fee: null
+  },
+  {
+    id: 10427,
+    name: "AT&T Data Only Activation $50-25GB",
+    rtProductCode: "ATT-DATA-50-25GB",
+    carrierProductCode: "ATT-50-25GB",
+    amount: 50,
+    min: 50,
+    max: 50,
+    data: "25GB",
+    autoPay: null,
+    talk: null,
+    text: null,
+    international: null,
+    activationServiceDays: "30",
+    ftcDisclaimer: null,
+    abbreviatedDescription: ["25GB high-speed data", "$50/month"],
+    fullDescription: [
+      "AT&T Data Only plan with 25GB of high-speed data.",
+      "After 25GB, data speeds may be reduced.",
+      "Valid for 30 days from activation."
+    ],
+    fee: null
+  },
+  {
+    id: 10428,
+    name: "AT&T Data Only Activation $75-50GB",
+    rtProductCode: "ATT-DATA-75-50GB",
+    carrierProductCode: "ATT-75-50GB",
+    amount: 75,
+    min: 75,
+    max: 75,
+    data: "50GB",
+    autoPay: null,
+    talk: null,
+    text: null,
+    international: null,
+    activationServiceDays: "30",
+    ftcDisclaimer: null,
+    abbreviatedDescription: ["50GB high-speed data", "$75/month"],
+    fullDescription: [
+      "AT&T Data Only plan with 50GB of high-speed data.",
+      "After 50GB, data speeds may be reduced.",
+      "Valid for 30 days from activation."
+    ],
+    fee: null
+  }
+];
+function getProductPlans(_imei, _carrierId, _lang) {
+  return PRODUCT_PLANS;
+}
+
+const ParamsSchema = z.object({
+  imei: z.string().min(1, "IMEI is required"),
+  carrierId: z.string().min(1, "Carrier ID is required")
+});
+const QuerySchema = z.object({
+  lang: z.string().optional().default("en")
+});
+const handler$1 = async (event) => {
+  const params = ParamsSchema.safeParse(getRouterParams(event));
+  if (!params.success) {
+    const errors = params.error.issues.map((e) => e.message);
+    return useValidationExceptionResponse(event, errors);
+  }
+  const query = QuerySchema.safeParse(getQuery$1(event));
+  if (!query.success) {
+    const errors = query.error.issues.map((e) => e.message);
+    return useValidationExceptionResponse(event, errors);
+  }
+  const { imei, carrierId } = params.data;
+  const { lang } = query.data;
+  return getProductPlans();
+};
+const _carrierId__get = defineEventHandler({
+  onRequest: [authRequestHandler],
+  handler: handler$1
+});
+
+const _carrierId__get$1 = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  default: _carrierId__get
 });
 
 const MOCK_ESIM_PRODUCT = {

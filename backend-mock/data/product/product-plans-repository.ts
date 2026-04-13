@@ -1,0 +1,81 @@
+import { ProductPlan } from '~/types/product';
+
+const PRODUCT_PLANS: ProductPlan[] = [
+  {
+    id: 10426,
+    name: 'AT&T Data Only Activation $35-15GB',
+    rtProductCode: 'ATT-DATA-35-15GB',
+    carrierProductCode: 'ATT-35-15GB',
+    amount: 35.0,
+    min: 35.0,
+    max: 35.0,
+    data: '15GB',
+    autoPay: null,
+    talk: null,
+    text: null,
+    international: null,
+    activationServiceDays: '30',
+    ftcDisclaimer: null,
+    abbreviatedDescription: ['15GB high-speed data', '$35/month'],
+    fullDescription: [
+      'AT&T Data Only plan with 15GB of high-speed data.',
+      'After 15GB, data speeds may be reduced.',
+      'Valid for 30 days from activation.',
+    ],
+    fee: null,
+  },
+  {
+    id: 10427,
+    name: 'AT&T Data Only Activation $50-25GB',
+    rtProductCode: 'ATT-DATA-50-25GB',
+    carrierProductCode: 'ATT-50-25GB',
+    amount: 50.0,
+    min: 50.0,
+    max: 50.0,
+    data: '25GB',
+    autoPay: null,
+    talk: null,
+    text: null,
+    international: null,
+    activationServiceDays: '30',
+    ftcDisclaimer: null,
+    abbreviatedDescription: ['25GB high-speed data', '$50/month'],
+    fullDescription: [
+      'AT&T Data Only plan with 25GB of high-speed data.',
+      'After 25GB, data speeds may be reduced.',
+      'Valid for 30 days from activation.',
+    ],
+    fee: null,
+  },
+  {
+    id: 10428,
+    name: 'AT&T Data Only Activation $75-50GB',
+    rtProductCode: 'ATT-DATA-75-50GB',
+    carrierProductCode: 'ATT-75-50GB',
+    amount: 75.0,
+    min: 75.0,
+    max: 75.0,
+    data: '50GB',
+    autoPay: null,
+    talk: null,
+    text: null,
+    international: null,
+    activationServiceDays: '30',
+    ftcDisclaimer: null,
+    abbreviatedDescription: ['50GB high-speed data', '$75/month'],
+    fullDescription: [
+      'AT&T Data Only plan with 50GB of high-speed data.',
+      'After 50GB, data speeds may be reduced.',
+      'Valid for 30 days from activation.',
+    ],
+    fee: null,
+  },
+];
+
+export function getProductPlans(
+  _imei: string,
+  _carrierId: string,
+  _lang: string,
+): ProductPlan[] {
+  return PRODUCT_PLANS;
+}
