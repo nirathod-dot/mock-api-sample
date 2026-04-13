@@ -922,16 +922,16 @@ const plugins = [
 const assets = {
   "/index.mjs": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"dc66-/i4ylvQ5BUl2d3OdSe8ghqbSKtI\"",
-    "mtime": "2026-04-13T06:51:10.741Z",
-    "size": 56422,
+    "etag": "\"eb2d-HEfcxw/eWkgqppk5ZyTe0Zaav4g\"",
+    "mtime": "2026-04-13T07:36:10.019Z",
+    "size": 60205,
     "path": "index.mjs"
   },
   "/index.mjs.map": {
     "type": "application/json",
-    "etag": "\"30634-0g4UtM/a+umJxcQ83eGi+QScgUU\"",
-    "mtime": "2026-04-13T06:51:10.741Z",
-    "size": 198196,
+    "etag": "\"33fa2-Y3h4IHcnx4T7NzfdGNkb4uID8iI\"",
+    "mtime": "2026-04-13T07:36:10.019Z",
+    "size": 212898,
     "path": "index.mjs.map"
   }
 };
@@ -1328,9 +1328,46 @@ async function shutdown() {
   parentPort?.postMessage({ event: "exit" });
 }
 
-const MOCK_DEVICE_ICCID = {
-  iccid: "89011807300024718579"
-};
+const DEFAULT_ICCID = "89011807300024718579";
+const IMEI_REGEX$1 = /^\d{15}$/;
+function getIccidByImei(imei) {
+  if (!IMEI_REGEX$1.test(imei)) {
+    return {
+      success: false,
+      error: { message: "Invalid IMEI format. Must be exactly 15 digits." }
+    };
+  }
+  return {
+    success: true,
+    data: { iccid: DEFAULT_ICCID }
+  };
+}
+
+const MOCK_USERS = [
+  {
+    id: 1,
+    userName: "tenup",
+    firstName: "Ten",
+    lastName: "Up",
+    isActive: true,
+    rtAccessLevelIds: [0, -1],
+    linkedStores: [
+      {
+        id: 1,
+        storeNumber: "STORE-001"
+      }
+    ]
+  }
+];
+const MOCK_USERS_EXTENDED = [
+  {
+    id: 1,
+    uniqueName: "tenup",
+    email: "tenup@example.com",
+    storeId: 1,
+    storeNumber: "STORE-001"
+  }
+];
 
 function useResponse(data, meta) {
   return { data, meta: meta != null ? meta : null };
@@ -1372,68 +1409,6 @@ function useValidationExceptionResponse(event, errors, detail = "Validation Fail
     errorCode: "validation-error"
   });
 }
-
-const VALID_IMEI_REGEX$1 = /^\d{15}$/;
-const handler$7 = async (event) => {
-  const imei = getRouterParam(event, "imei");
-  if (!imei || !VALID_IMEI_REGEX$1.test(imei)) {
-    return useBadRequestResponse(event, void 0, "Invalid IMEI format. Must be 15 digits.");
-  }
-  return useResponseSuccess(MOCK_DEVICE_ICCID);
-};
-const _imei__get$2 = defineEventHandler({ handler: handler$7 });
-
-const _imei__get$3 = /*#__PURE__*/Object.freeze({
-  __proto__: null,
-  default: _imei__get$2
-});
-
-const MOCK_DEVICE_IMEI_COMPATIBLE = {
-  isValidImei: true,
-  isNetworkCompatible: true,
-  message: "DeviceInfo is compatible"
-};
-
-const VALID_IMEI_REGEX = /^\d{15}$/;
-const handler$6 = async (event) => {
-  const imei = getRouterParam(event, "imei");
-  if (!imei || !VALID_IMEI_REGEX.test(imei)) {
-    return useBadRequestResponse(event, void 0, "Invalid IMEI format. Must be 15 digits.");
-  }
-  return useResponseSuccess(MOCK_DEVICE_IMEI_COMPATIBLE);
-};
-const _imei__get = defineEventHandler({ handler: handler$6 });
-
-const _imei__get$1 = /*#__PURE__*/Object.freeze({
-  __proto__: null,
-  default: _imei__get
-});
-
-const MOCK_USERS = [
-  {
-    id: 1,
-    userName: "tenup",
-    firstName: "Ten",
-    lastName: "Up",
-    isActive: true,
-    rtAccessLevelIds: [0, -1],
-    linkedStores: [
-      {
-        id: 1,
-        storeNumber: "STORE-001"
-      }
-    ]
-  }
-];
-const MOCK_USERS_EXTENDED = [
-  {
-    id: 1,
-    uniqueName: "tenup",
-    email: "tenup@example.com",
-    storeId: 1,
-    storeNumber: "STORE-001"
-  }
-];
 
 const ACCESS_TOKEN_SECRET = "access_token_secret";
 const REFRESH_TOKEN_SECRET = "refresh_token_secret";
@@ -1499,6 +1474,103 @@ function revokeAccessToken(accessToken) {
   }
 }
 
+const authRequestHandler = defineEventHandler((event) => {
+  const authHeader = getHeader(event, "Authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    const error = useUnauthorizedResponse(
+      event,
+      void 0,
+      "Authorization token is missing or invalid."
+    );
+    return send(event, JSON.stringify(error));
+  }
+  const token = authHeader.split(" ")[1];
+  const decodedToken = verifyAccessToken(token);
+  if (!decodedToken) {
+    const error = useUnauthorizedResponse(event, void 0, "Invalid or expired token.");
+    return send(event, JSON.stringify(error));
+  }
+  const userId = decodedToken["rt-user-id"];
+  const user = MOCK_USERS.find((u) => u.id === Number.parseInt(userId, 10));
+  if (!user) {
+    const error = useUnauthorizedResponse(event, void 0, "User not found.");
+    return send(event, JSON.stringify(error));
+  }
+  Object.assign(event.context, { user, token, decodedToken });
+});
+
+const ParamsSchema$2 = z.object({
+  imei: z.string({ required_error: "IMEI is required" }).trim().regex(/^\d{15}$/, "IMEI must be exactly 15 digits")
+});
+const handler$7 = async (event) => {
+  var _a;
+  const parsed = ParamsSchema$2.safeParse(event.context.params);
+  if (!parsed.success) {
+    const errors = parsed.error.errors.map((e) => e.message);
+    return send(event, JSON.stringify(useValidationExceptionResponse(event, errors)));
+  }
+  const { imei } = parsed.data;
+  const result = getIccidByImei(imei);
+  if (!result.success) {
+    return useBadRequestResponse(event, void 0, (_a = result.error) == null ? void 0 : _a.message);
+  }
+  return result.data;
+};
+const _imei__get$2 = defineEventHandler({
+  onRequest: [authRequestHandler],
+  handler: handler$7
+});
+
+const _imei__get$3 = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  default: _imei__get$2
+});
+
+const IMEI_REGEX = /^\d{15}$/;
+function checkImeiCompatibility(imei) {
+  if (!IMEI_REGEX.test(imei)) {
+    return {
+      success: false,
+      error: { message: "Invalid IMEI format. Must be exactly 15 digits." }
+    };
+  }
+  return {
+    success: true,
+    data: {
+      isValidImei: true,
+      isNetworkCompatible: true,
+      message: "DeviceInfo is compatible"
+    }
+  };
+}
+
+const ParamsSchema$1 = z.object({
+  imei: z.string({ required_error: "IMEI is required" }).trim().regex(/^\d{15}$/, "IMEI must be exactly 15 digits")
+});
+const handler$6 = async (event) => {
+  var _a;
+  const parsed = ParamsSchema$1.safeParse(event.context.params);
+  if (!parsed.success) {
+    const errors = parsed.error.errors.map((e) => e.message);
+    return send(event, JSON.stringify(useValidationExceptionResponse(event, errors)));
+  }
+  const { imei } = parsed.data;
+  const result = checkImeiCompatibility(imei);
+  if (!result.success) {
+    return useBadRequestResponse(event, void 0, (_a = result.error) == null ? void 0 : _a.message);
+  }
+  return result.data;
+};
+const _imei__get = defineEventHandler({
+  onRequest: [authRequestHandler],
+  handler: handler$6
+});
+
+const _imei__get$1 = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  default: _imei__get
+});
+
 function validateBody(schema) {
   return defineEventHandler(async (event) => {
     const body = await readBody(event);
@@ -1545,31 +1617,6 @@ const index_post = defineEventHandler({
 const index_post$1 = /*#__PURE__*/Object.freeze({
   __proto__: null,
   default: index_post
-});
-
-const authRequestHandler = defineEventHandler((event) => {
-  const authHeader = getHeader(event, "Authorization");
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    const error = useUnauthorizedResponse(
-      event,
-      void 0,
-      "Authorization token is missing or invalid."
-    );
-    return send(event, JSON.stringify(error));
-  }
-  const token = authHeader.split(" ")[1];
-  const decodedToken = verifyAccessToken(token);
-  if (!decodedToken) {
-    const error = useUnauthorizedResponse(event, void 0, "Invalid or expired token.");
-    return send(event, JSON.stringify(error));
-  }
-  const userId = decodedToken["rt-user-id"];
-  const user = MOCK_USERS.find((u) => u.id === Number.parseInt(userId, 10));
-  if (!user) {
-    const error = useUnauthorizedResponse(event, void 0, "User not found.");
-    return send(event, JSON.stringify(error));
-  }
-  Object.assign(event.context, { user, token, decodedToken });
 });
 
 const handler$4 = async (event) => {
