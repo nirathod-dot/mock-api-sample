@@ -1,0 +1,20 @@
+{
+  "name": "@mock-api-sample/backend-mock",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nitro dev",
+    "build": "nitro build",
+    "start": "node .output/server/index.mjs"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^9.x",
+    "h3": "^1.x",
+    "jsonwebtoken": "^9.x",
+    "nitropack": "^2.x",
+    "zod": "^3.x"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.6"
+  }
+}
